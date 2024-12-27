@@ -7,26 +7,30 @@
 package com.example.springai.websocket;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.socket.server.support.HttpSessionHandshakeInterceptor;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+import org.springframework.web.socket.server.support.HttpSessionHandshakeInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.example.springai.service.HistoryService;
 
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
 
     private final wsOpenAiChatModel openAiChatModel;
+    private final HistoryService historyService;
 
     @Autowired
-    public WebSocketConfig(wsOpenAiChatModel openAiChatModel) {
+    public WebSocketConfig(wsOpenAiChatModel openAiChatModel, HistoryService historyService) {
         this.openAiChatModel = openAiChatModel; // 通过构造器注入
+        this.historyService = historyService;  // 通过构造器注入
     }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(new ChatWebSocketHandler(openAiChatModel), "/ws/chat")
+        registry.addHandler(new ChatWebSocketHandler(historyService, openAiChatModel), "/ws/chat")
                 .setAllowedOrigins("*") // 允许所有源
                 .addInterceptors(new HttpSessionHandshakeInterceptor());
     }

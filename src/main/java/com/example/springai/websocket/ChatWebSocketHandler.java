@@ -21,15 +21,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
 
+    private final HistoryService historyService;
     private final wsOpenAiChatModel openAiChatModel;
-    // 自动注入 OpenAiChatModel
-    public ChatWebSocketHandler(wsOpenAiChatModel openAiChatModel) {
-        this.openAiChatModel = openAiChatModel; // 在构造器中注入
-    }
-//    @Autowired
-//    @Lazy
-//    private HistoryService historyService;
 
+    // 构造方法注入 HistoryService 和 wsOpenAiChatModel
+    public ChatWebSocketHandler(HistoryService historyService, wsOpenAiChatModel openAiChatModel) {
+        this.historyService = historyService;
+        this.openAiChatModel = openAiChatModel;
+    }
 
     @Override
     public void handleTextMessage(WebSocketSession session, TextMessage message) throws IOException {
@@ -64,15 +63,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             // 异常处理
             error.printStackTrace();
         }, () -> {
-            // 在流式响应结束后保存到数据库
-//            History history = new History();
-//            history.setId(UUID.randomUUID().toString().replaceAll("-", ""));
-//            history.setQuestion(question);
-//            history.setResult(responseBuilder.toString());
-//            history.setUserId(userId);
-//            history.setUsername(username);
-//            history.setTime(new Date(System.currentTimeMillis()));
-//            historyService.saveHistory(history);
+//             在流式响应结束后保存到数据库
+            History history = new History();
+            history.setId(UUID.randomUUID().toString().replaceAll("-", ""));
+            history.setQuestion(question);
+            history.setResult(responseBuilder.toString());
+            history.setUserId(userId);
+            history.setUsername(username);
+            history.setTime(new Date(System.currentTimeMillis()));
+            historyService.saveHistory(history);
         });
     }
 
