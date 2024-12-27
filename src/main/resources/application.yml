@@ -11,6 +11,19 @@ spring:
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+  mail:
+    host: smtp.163.com
+    username: 18937260063@163.com
+    password: VGZUOSMZLBMLMHDI
+    #   password: JTHHDRHMRSCNTXBY
+    default-encoding: UTF-8
+    protocol: smtp
+    port: 587
+    properties:
+      mail:
+        smtp:
+          ssl:
+            enable: true
 mybatis-plus:
   type-aliases-package: com.example.springai.model  # ??????
   configuration:

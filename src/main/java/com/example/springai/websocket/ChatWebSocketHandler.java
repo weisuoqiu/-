@@ -1,14 +1,14 @@
 package com.example.springai.websocket;
 
+import com.example.springai.dto.EmailDTO;
 import com.example.springai.model.Judge;
 import com.example.springai.service.JudgeService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.springai.service.SendEmail;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-import groovy.lang.Lazy;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.io.IOException;
@@ -28,12 +28,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     private final HistoryService historyService;
     private final wsOpenAiChatModel openAiChatModel;
     private final JudgeService judgeService;
+    private final SendEmail sendEmail;
 
     // 构造方法注入 HistoryService 和 wsOpenAiChatModel
-    public ChatWebSocketHandler(HistoryService historyService, wsOpenAiChatModel openAiChatModel, JudgeService judgeService) {
+    public ChatWebSocketHandler(HistoryService historyService, wsOpenAiChatModel openAiChatModel,
+                                JudgeService judgeService, SendEmail sendEmail) {
         this.historyService = historyService;
         this.openAiChatModel = openAiChatModel;
         this.judgeService = judgeService;
+        this.sendEmail = sendEmail;
     }
 
     @Override
@@ -44,6 +47,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         String question = request.getText();
         String userId = request.getUserId();
         String username = request.getUsername();
+        String parentEmail = request.getParentEmail();
 
         // 初始化累积响应的 StringBuilder
         StringBuilder responseBuilder = new StringBuilder();
@@ -124,6 +128,20 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                     value = Integer.parseInt(key); // 转换为 int
                 } else {
                     System.out.println("Key not found!");
+                }
+
+                //如果有心理问题，向家长发邮件
+                if(value == 1)
+                {
+                    EmailDTO emailDTO = new EmailDTO();
+                    emailDTO.setEmail(parentEmail);
+                    emailDTO.setTitle("心语连桥聊天平台——提醒服务");
+                    emailDTO.setContent("请用系统管理员登录心语连桥聊天平台，查询心理分析记录");
+                    try {
+                        sendEmail.sendMsg(emailDTO);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
 
                 // 构造 Judge 对象并保存
