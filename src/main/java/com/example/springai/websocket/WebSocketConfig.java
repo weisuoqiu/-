@@ -6,7 +6,6 @@
  */
 package com.example.springai.websocket;
 
-import com.example.springai.service.JudgeService;
 import com.example.springai.service.SendEmail;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
@@ -23,21 +22,19 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     private final wsOpenAiChatModel openAiChatModel;
     private final HistoryService historyService;
-    private final JudgeService judgeService;
     private final SendEmail sendEmail;
 
     @Autowired
     public WebSocketConfig(wsOpenAiChatModel openAiChatModel, HistoryService historyService,
-                           JudgeService judgeService, SendEmail sendEmail) {
+                            SendEmail sendEmail) {
         this.openAiChatModel = openAiChatModel; // 通过构造器注入
         this.historyService = historyService;  // 通过构造器注入
-        this.judgeService = judgeService;
         this.sendEmail = sendEmail;
     }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(new ChatWebSocketHandler(historyService, openAiChatModel, judgeService, sendEmail), "/ws/chat")
+        registry.addHandler(new ChatWebSocketHandler(historyService, openAiChatModel, sendEmail), "/ws/chat")
                 .setAllowedOrigins("*") // 允许所有源
                 .addInterceptors(new HttpSessionHandshakeInterceptor());
     }

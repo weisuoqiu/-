@@ -3,7 +3,6 @@ spring:
     name: springAi
   ai:
     openai:
-#      api-key: sk-td4n2TfjyejYofRs4cDf704bDf0248B1A670B1B4689fCb6a
       base-url: https://api.mixrai.com
       api-key: sk-7wqzLhzPhLXsil6D8578011dA0694bE596Fc397c798880E4
   datasource:
@@ -12,10 +11,10 @@ spring:
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
   mail:
-    host: smtp.163.com
-    username: 18937260063@163.com
-    password: VGZUOSMZLBMLMHDI
-    #   password: JTHHDRHMRSCNTXBY
+    host:
+    username:
+    password:
+    #   password: Y
     default-encoding: UTF-8
     protocol: smtp
     port: 587
@@ -25,7 +24,7 @@ spring:
           ssl:
             enable: true
 mybatis-plus:
-  type-aliases-package: com.example.springai.model  # ??????
+  type-aliases-package: com.example.springai.model
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 server:
