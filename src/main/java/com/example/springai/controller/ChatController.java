@@ -10,8 +10,11 @@ import java.util.Date;
 import java.util.Map;
 import java.util.HashMap;
 
+import com.example.springai.model.User;
+import com.example.springai.service.UserService;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.springai.config.uuid;
@@ -29,7 +32,11 @@ public class ChatController {
     @Autowired
     private HistoryService historyService;
     @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @Autowired
     private uuid.UuidGenerator uuidGenerator;
+    @Autowired
+    private UserService userService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -41,14 +48,16 @@ public class ChatController {
             String resumeVersion = (String) request.getOrDefault("resumeVersion", "");
             Map<String, Object> formData = (Map<String, Object>) request.getOrDefault("formData", new HashMap<>());
 
-            // 构建结构化的提示信息
             String prompt = buildResumePrompt(resumeVersion, formData);
-            
-            // 调用AI生成内容
             String aiResponse = openAiChatModel.call(prompt);
-            
-            // 解析AI响应为结构化数据
             Map<String, Object> structuredResponse = parseAiResponse(aiResponse);
+
+            User user = userService.getUser(userId);
+            if (!structuredResponse.containsKey("error")) {
+                structuredResponse.put("name", user.getUsername());
+                structuredResponse.put("phone", user.getPhone());
+                structuredResponse.put("email", user.getEmail());
+            }
 
             // 保存历史记录
             History history = new History();
@@ -73,6 +82,7 @@ public class ChatController {
             return errorResponse;
         }
     }
+
 
     private String buildResumePrompt(String resumeVersion, Map<String, Object> formData) {
         StringBuilder prompt = new StringBuilder();
@@ -123,13 +133,13 @@ public class ChatController {
         try {
             // 清理和预处理 AI 响应
             String cleanedResponse = cleanAiResponse(aiResponse);
-            
+
             // 使用 ObjectMapper 解析 JSON
             Map<String, Object> parsedData = objectMapper.readValue(cleanedResponse, Map.class);
-            
+
             // 验证必要的字段
             validateResumeData(parsedData);
-            
+
             return parsedData;
         } catch (Exception e) {
             e.printStackTrace();
@@ -142,28 +152,28 @@ public class ChatController {
     private String cleanAiResponse(String aiResponse) {
         // 移除可能的前缀和后缀文本
         String cleaned = aiResponse.trim();
-        
+
         // 查找第一个 { 和最后一个 } 的位置
         int start = cleaned.indexOf("{");
         int end = cleaned.lastIndexOf("}");
-        
+
         if (start >= 0 && end > start) {
             cleaned = cleaned.substring(start, end + 1);
         }
-        
+
         return cleaned;
     }
 
     private void validateResumeData(Map<String, Object> data) {
         // 检查必要字段是否存在
         String[] requiredFields = {"jobStatus", "jobTitle", "salaryExpectation", "education", "profession", "work", "project", "award"};
-        
+
         for (String field : requiredFields) {
             if (!data.containsKey(field)) {
                 throw new IllegalArgumentException("缺少必要字段: " + field);
             }
         }
-        
+
         // 验证嵌套对象
         validateNestedObject(data, "education", new String[]{"school", "major", "degree"});
         validateNestedObject(data, "profession", new String[]{"skill"});
@@ -177,7 +187,7 @@ public class ChatController {
         if (!(obj instanceof Map)) {
             throw new IllegalArgumentException(objectKey + " 必须是一个对象");
         }
-        
+
         Map<String, Object> nestedObj = (Map<String, Object>) obj;
         for (String field : requiredFields) {
             if (!nestedObj.containsKey(field)) {

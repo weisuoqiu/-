@@ -49,4 +49,9 @@ public class UserServiceImpl implements UserService {
             return null;
         }
     }
+
+    @Override
+    public User getUser(String id) {
+        return userMapper.selectById(id);
+    }
 }
