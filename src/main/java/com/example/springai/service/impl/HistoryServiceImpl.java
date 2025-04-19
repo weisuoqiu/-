@@ -6,33 +6,38 @@
  */
 package com.example.springai.service.impl;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.springai.mapper.HistoryMapper;
 import com.example.springai.model.History;
 import com.example.springai.service.HistoryService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class HistoryServiceImpl implements HistoryService {
 
     @Autowired
     private HistoryMapper historyMapper;
+
+    @Override
+    public Page<History> getHistoryList(String userId, int pageNum, int pageSize) {
+        Page<History> page = new Page<>(pageNum, pageSize);
+        QueryWrapper<History> wrapper = new QueryWrapper<>();
+        wrapper.eq("user_id", userId)
+               .orderByDesc("time");
+        return historyMapper.selectPage(page, wrapper);
+    }
+
+    @Override
+    public History getHistoryDetail(String historyId) {
+        return historyMapper.selectById(historyId);
+    }
+
     @Override
     public void saveHistory(History history) {
         historyMapper.insert(history);
     }
 
-    @Override
-    public IPage<History> getHistory(String userId, int pageNum, int pageSize) {
-        QueryWrapper<History> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("user_id", userId);  // 过滤指定用户 ID
-        queryWrapper.orderByDesc("time");    // 按时间倒序排列（最新的记录在前）
-
-        Page<History> page = new Page<>(pageNum, pageSize);
-        return historyMapper.selectPage(page, queryWrapper);
-    }
 }

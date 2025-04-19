@@ -6,14 +6,14 @@
  */
 package com.example.springai.service;
 
-import java.util.List;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.springai.model.History;
 
 public interface HistoryService {
 
     void saveHistory(History history);
 
-    IPage<History> getHistory(String userId, int pageNum, int pageSize);
+    Page<History> getHistoryList(String userId, int pageNum, int pageSize);
+
+    History getHistoryDetail(String historyId);
 }
