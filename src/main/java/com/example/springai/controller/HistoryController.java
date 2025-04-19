@@ -24,8 +24,8 @@ public class HistoryController {
     @Autowired
     private HistoryService historyService;
 
-    @GetMapping("/list")
-    public ResponseEntity<Map<String, Object>> getHistoryList(
+    @GetMapping("/getHistory")
+    public ResponseEntity<Map<String, Object>> getHistory(
             @RequestParam String userId,
             @RequestParam(defaultValue = "1") int pageNum,
             @RequestParam(defaultValue = "10") int pageSize) {
@@ -39,6 +39,14 @@ public class HistoryController {
         response.put("size", historyPage.getSize());
         
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/list")
+    public ResponseEntity<Map<String, Object>> getHistoryList(
+            @RequestParam String userId,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        return getHistory(userId, pageNum, pageSize);
     }
 
     @GetMapping("/detail/{historyId}")
