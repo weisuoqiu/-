@@ -39,8 +39,7 @@ public class ChatController {
     @RequestMapping("/chat")
     public String chat(@RequestParam(value = "msg") String msg,
                        @RequestParam(value = "userId") String userId,
-                       @RequestParam(value = "username") String username,
-                       @RequestParam(value = "parentEmail") String parentEmail) {
+                       @RequestParam(value = "username") String username) {
         String question = msg;
         String result = openAiChatModel.call(question);
         History history = new History();

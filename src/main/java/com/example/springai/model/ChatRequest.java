@@ -16,5 +16,4 @@ public class ChatRequest {
     private String msg;
     private String userId;
     private String username;
-    private String parentEmail;
 }

@@ -43,7 +43,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         String question = request.getText();
         String userId = request.getUserId();
         String username = request.getUsername();
-        String parentEmail = request.getParentEmail();
 
         // 初始化累积响应的 StringBuilder
         StringBuilder responseBuilder = new StringBuilder();
