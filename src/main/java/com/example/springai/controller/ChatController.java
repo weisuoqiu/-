@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.springai.config.uuid;
 import com.example.springai.model.History;
+import com.example.springai.model.Resume;
 import com.example.springai.service.HistoryService;
+import com.example.springai.service.ResumeService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
@@ -32,11 +34,13 @@ public class ChatController {
     @Autowired
     private HistoryService historyService;
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private UserService userService;
+    @Autowired
+    private ResumeService resumeService;
     @Autowired
     private uuid.UuidGenerator uuidGenerator;
     @Autowired
-    private UserService userService;
+    private JdbcTemplate jdbcTemplate;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -57,6 +61,9 @@ public class ChatController {
                 structuredResponse.put("name", user.getUsername());
                 structuredResponse.put("phone", user.getPhone());
                 structuredResponse.put("email", user.getEmail());
+                
+                // 保存简历到数据库
+                resumeService.saveResume(userId, structuredResponse);
             }
 
             // 保存历史记录
@@ -83,6 +90,78 @@ public class ChatController {
         }
     }
 
+    @GetMapping("/resume/latest")
+    public Map<String, Object> getLatestResume(@RequestParam String userId) {
+        try {
+            Resume resume = resumeService.getLatestResume(userId);
+            if (resume == null) {
+                throw new RuntimeException("No resume found");
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("content", convertResumeToMap(resume));
+            return response;
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", e.getMessage());
+            return errorResponse;
+        }
+    }
+
+    @PostMapping("/resume/update")
+    public Map<String, Object> updateResume(@RequestBody Map<String, Object> request) {
+        try {
+            String userId = (String) request.get("userId");
+            Map<String, Object> resumeData = (Map<String, Object>) request.get("resumeData");
+            
+            Resume resume = resumeService.updateResume(userId, resumeData);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("content", convertResumeToMap(resume));
+            return response;
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", e.getMessage());
+            return errorResponse;
+        }
+    }
+
+    private Map<String, Object> convertResumeToMap(Resume resume) {
+        try {
+            Map<String, Object> result = new HashMap<>();
+            result.put("name", resume.getName());
+            result.put("phone", resume.getPhone());
+            result.put("email", resume.getEmail());
+            result.put("jobStatus", resume.getJobStatus());
+            result.put("jobTitle", resume.getJobTitle());
+            result.put("salaryExpectation", resume.getSalaryExpectation());
+            
+            // 解析JSON字符串为对象
+            if (resume.getEducation() != null) {
+                result.put("education", objectMapper.readValue(resume.getEducation(), Map.class));
+            }
+            if (resume.getProfession() != null) {
+                result.put("profession", objectMapper.readValue(resume.getProfession(), Map.class));
+            }
+            if (resume.getWork() != null) {
+                result.put("work", objectMapper.readValue(resume.getWork(), Map.class));
+            }
+            if (resume.getProject() != null) {
+                result.put("project", objectMapper.readValue(resume.getProject(), Map.class));
+            }
+            if (resume.getAward() != null) {
+                result.put("award", objectMapper.readValue(resume.getAward(), Map.class));
+            }
+            
+            return result;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to convert resume to map", e);
+        }
+    }
 
     private String buildResumePrompt(String resumeVersion, Map<String, Object> formData) {
         StringBuilder prompt = new StringBuilder();
